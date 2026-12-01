@@ -1,0 +1,44 @@
+---
+title: 项目介绍
+updated: 2026-11-30
+---
+
+# 项目介绍
+
+## 一句话
+
+Crispy A 是一个 Go + React + PostgreSQL 的个人网站脚手架：当前只有「地基」（一页首页、健康检查、单管理员 JWT 登录），业务模块刻意留空。下一个模块是简历（见 `requirements/0001-resume-module.md`）。
+
+## 目标
+
+- 作者的个人站点：公开展示（首页、简历、后续的作品 / 文章）+ 单管理员后台。
+- 部署形态：阿里云 Linux，Docker Compose 跑 `db + api + web`，宿主机 Nginx 反代（`RELEASE.md`）。
+- 质量底线：启动即校验配置、迁移自动执行、错误响应统一、集成测试覆盖鉴权链路。
+
+## 非目标（当前）
+
+- 多用户、角色管理、注册：`users.role` 只允许 `admin`（`backend/internal/database/migrations/0001_init.sql`）。
+- 登录限流 / 验证码、找回密码、改密（见 [STATUS.md](STATUS.md) Open Items）。
+- CI 与监控埋点。
+
+> 以上非目标是从代码与文档推断的；如有出入，改这里并在 `STATUS.md` 记一条。
+
+## 技术选型
+
+| 层 | 选型 | 为什么 / 记录 |
+|---|---|---|
+| 后端 | Go 1.27、chi v5、slog | 理由未成文。已知约束：`cmd/server` 只装配，分层单向依赖（[architecture.md](architecture.md)） |
+| 数据访问 | pgx v5 + pgxpool | 理由未成文；连接池参数在 `backend/internal/database/db.go` |
+| 鉴权 | golang-jwt v5（HS256）+ bcrypt cost 12 + 数据库 refresh 会话 | [ADR-0001](adr/0001-auth-model.md) |
+| 迁移 | 内嵌 SQL + 自研迁移器 | [ADR-0002](adr/0002-migration-tool.md) |
+| 前端 | React 19、TypeScript 7、Vite 8、原生 CSS | 理由未成文；无路由、无状态库，接口只经 `frontend/src/api.ts` |
+| 数据库 | PostgreSQL 17（本机便携版 17.9，容器 `postgres:17-alpine`） | 理由未成文 |
+| 部署 | Docker Compose + Nginx，两种拓扑 | [runbooks/README.md](runbooks/README.md) |
+| 文档 | 仓库内 Markdown + `AGENTS.md` + 校验脚本 | [ADR-0003](adr/0003-docs-system.md) |
+
+「理由未成文」表示当初的选择理由没有被记录。下次需要触碰该依赖（升级、替换、新增同类依赖）时，先补一条 ADR 再动手。
+
+## 版本与状态
+
+- 版本 `0.1.0`（`backend/internal/httpapi/router.go` 的 `Version`、`frontend/package.json`）。
+- 当前进度与下一步：[STATUS.md](STATUS.md)。

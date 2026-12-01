@@ -15,7 +15,18 @@ Go + React + PostgreSQL 的最小可运行骨架。当前只完成「地基」�
 
 ```
 crispy-A/
+├─ AGENTS.md                          # 给编码 agent 的操作手册：命令、环境坑、架构约束、验证清单、文档协议
+├─ CLAUDE.md                          # Claude Code 桥接：@AGENTS.md
+├─ docs/                              # 项目知识库（人读 README，agent 读 AGENTS.md，背景读这里）
+│  ├─ README.md                       # 文档索引
+│  ├─ overview.md / architecture.md / STATUS.md
+│  ├─ requirements/                   # 需求与方案（目标 / 非目标 / 验收标准）
+│  ├─ adr/                            # 决策记录（只追加，supersede 不改写）
+│  ├─ solutions/                      # 解决方案沉淀：症状 → 根因 → 解法 → 验证
+│  ├─ runbooks/                       # 运维手册索引（指向 RELEASE.md / deploy/）
+│  └─ _templates/                     # 文档模板
 ├─ backend/
+│  ├─ Dockerfile
 │  ├─ cmd/server/main.go              # 入口：配置 → 连接池 → 迁移 → 路由 → 优雅退出
 │  ├─ internal/
 │  │  ├─ auth/                        # JWT 签发/校验、bcrypt、账号与会话仓储、登录/刷新/登出
@@ -26,6 +37,7 @@ crispy-A/
 │  ├─ go.mod / go.sum
 │  └─ bin/                            # 本地构建产物（已忽略）
 ├─ frontend/
+│  ├─ Dockerfile / nginx.conf         # 容器托管前端时使用（--profile web）
 │  ├─ src/
 │  │  ├─ App.tsx                      # 首页：字母 A + API 状态
 │  │  ├─ api.ts                       # 唯一的接口调用（健康检查）
@@ -35,12 +47,27 @@ crispy-A/
 │  ├─ package.json
 │  ├─ tsconfig*.json
 │  └─ vite.config.ts                  # 开发代理 /api → 127.0.0.1:8080
+├─ deploy/                            # 部署说明与宿主机 Nginx 示例
 ├─ scripts/
 │  ├─ db.ps1                          # 本地 PostgreSQL 启动/停止/状态
-│  └─ smoke-test.ps1                  # 后端接口冒烟测试
+│  ├─ smoke-test.ps1                  # 后端接口冒烟测试
+│  └─ docs-check.mjs                  # 文档校验：frontmatter、内链、索引、代码路径、过期
+├─ compose.yaml / start.sh / stop.sh  # Docker Compose 与 Linux 启停脚本
+├─ RELEASE.md                         # 发版手册
+├─ .env.prod.example
 ├─ .gitignore
 └─ README.md
 ```
+
+## 文档导航
+
+| 读者 | 入口 |
+| --- | --- |
+| 人：快速开始、配置、API、部署 | 本文件 |
+| 编码 agent：命令、环境坑、架构约束、验证清单、文档协议 | [AGENTS.md](AGENTS.md) |
+| 项目介绍、架构、当前状态、需求、决策记录、踩坑记录 | [docs/README.md](docs/README.md) |
+
+实现细节（鉴权设计、数据模型、已知限制、下一步）已迁到 `docs/`，本文件只保留快速开始与参考表。
 
 ## 快速开始（Windows / PowerShell）
 
@@ -162,33 +189,27 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/auth/logout -WebSe
 
 ## 鉴权设计
 
-- **access token**：HS256 JWT，15 分钟，放在 `Authorization: Bearer` 头；前端应只存内存，避免 localStorage 被 XSS 读取。
-- **refresh token**：32 字节随机数，仅存 SHA-256 哈希；HttpOnly + SameSite=Lax + `Path=/api/auth` cookie，7 天。
-- **轮换**：每次刷新都会原子地作废旧会话、写入新会话；旧 token 立即失效。
-- **登出**：撤销当前会话并清除 cookie。
-- **密码**：bcrypt cost 12；账号不存在时也执行一次等价耗时校验，降低账号枚举风险。
-- **初始化**：`users` 表为空时创建单管理员；后续不会覆盖。
+access token（HS256 JWT，15 分钟，`Authorization: Bearer`）+ 数据库轮换的 refresh 会话（HttpOnly cookie，7 天，库中只存 SHA-256 哈希）。设计理由、备选方案与取舍见 [docs/adr/0001-auth-model.md](docs/adr/0001-auth-model.md)，不变量见 [docs/architecture.md](docs/architecture.md)。
+
+前端接入时的两条硬要求：access token 只存内存；refresh 做单飞（single-flight）并限制重试——refresh 失败时服务端**不会**清 cookie（并发竞态，见 [docs/solutions/refresh-401-must-not-clear-cookie.md](docs/solutions/refresh-401-must-not-clear-cookie.md)）。
 
 ## 数据库
 
-三张表：
+三张表：`users`（管理员账号，`lower(email)` 唯一索引）、`sessions`（refresh 会话，`token_hash` 唯一）、`schema_migrations`。字段与不变量见 [docs/architecture.md](docs/architecture.md)。
 
-- `users`：管理员账号（`email` 唯一索引基于 `lower(email)`，登录不区分大小写）；
-- `sessions`：refresh 会话（`token_hash` 唯一，记录过期与撤销时间）；
-- `schema_migrations`：已执行迁移记录。
+迁移器按文件名顺序执行 `backend/internal/database/migrations/*.sql`，每个文件一个事务，并用 PostgreSQL advisory lock 防止多实例并发迁移；服务启动时自动执行。为什么不用 goose / golang-migrate：[docs/adr/0002-migration-tool.md](docs/adr/0002-migration-tool.md)。
 
-迁移器按文件名顺序执行 `backend/internal/database/migrations/*.sql`，每个文件一个事务，并使用 PostgreSQL advisory lock 防止多实例并发迁移。
-
-新增迁移：
+新增迁移（文件头写回滚 SQL）：
 
 ```sql
 -- 0002_posts.sql
+-- 回滚：DROP TABLE IF EXISTS posts;
 CREATE TABLE posts (...);
 ```
 
-把文件放入 `migrations/` 后重启服务即可，无需额外命令。
+放入 `migrations/` 后重启服务即可，无需额外命令。
 
-**回滚**：迁移只支持向上，不提供 `down`。每个迁移文件头部写明回滚 SQL；开发环境整体重置：
+**回滚 / 重置**：迁移只向上，不提供 `down`。开发环境整体重置：
 
 ```sql
 DROP SCHEMA public CASCADE;
@@ -216,6 +237,10 @@ go test ./... -v
 # 前端：类型检查 + 生产构建
 cd ../frontend
 npm run build
+
+# 文档校验（回到根目录）：frontmatter、内链、索引覆盖、代码路径引用、过期文档
+cd ..
+node scripts/docs-check.mjs
 ```
 
 未配置 `TEST_DATABASE_URL` 时，集成测试会跳过而不是失败。
@@ -281,21 +306,9 @@ chmod +x start.sh stop.sh    # 首次拉取后如无执行权限
 
 完整的发版、数据库备份、回滚与常见问题处理见 [RELEASE.md](RELEASE.md)。
 
-## 已知限制
+## 已知限制与下一步
 
-- 登录接口没有限流 / 验证码，暴力破解防护需在网关或后续中间件补齐；
-- 没有改密、找回密码、多用户与角色管理，只有单管理员；管理员密码创建后只能直接更新 `users.password_hash`；
-- refresh token 只做轮换与撤销，未实现「重放即全量撤销」；refresh 失败不会清除 cookie，前端接入时应对 refresh 做单飞（single-flight）并限制重试；
-- 前端只接了健康检查，尚未做登录页与后台 UI；
-- 迁移只向上，不提供自动回滚；
-- 没有 CI、Dockerfile 与生产监控埋点。
-
-## 下一步建议
-
-1. 新增 `posts` / `projects` 表与后台 CRUD，作为第一个业务模块；
-2. 加登录限流（按 IP + 账号）与审计日志；
-3. 配置 CI（`go vet` + `go test` + `npm run build`）；
-4. 需要单二进制部署时，用 `embed` 把前端产物打进 Go 服务。
+维护在 [docs/STATUS.md](docs/STATUS.md)（进行中、下一步、Open Items、交接日志），此处不再重复，避免两份真相。
 
 ## 本机环境（当前机器）
 
@@ -304,7 +317,7 @@ chmod +x start.sh stop.sh    # 首次拉取后如无执行权限
 | Go | `D:\crispy\tools\go\bin`，go1.27.4 |
 | PostgreSQL | `D:\crispy\tools\pgsql\bin`，17.9（便携实例，未注册 Windows 服务） |
 | 数据目录 | `D:\crispy\pgdata` |
-| Node / npm | v24.21.0 / 12.2.2 |
+| Node / npm | v26.12.1 / 12.2.2（2026-11-30 核对） |
 | 数据库 | 库 `crispy_a`，用户 `crispy`，密码见 `backend/.env` |
 
 `go env -w GOPROXY=https://goproxy.cn,https://proxy.golang.org,direct` 已设置，便于国内拉取依赖。
