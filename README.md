@@ -1,6 +1,6 @@
-# Crispy A · 个人网站脚手架
+# Crispy A · 个人网站
 
-Go + React + PostgreSQL 的最小可运行骨架。当前只完成「地基」：一页以字母 **A** 为主视觉的首页、一条健康检查、一套 JWT 登录体系，业务模块刻意留空。
+Go + React + PostgreSQL 的个人网站。当前完成产品展示首页（MoDex / Duro）、健康检查与 JWT 登录；作品详情页等业务模块尚未开始。简历由独立项目承载。
 
 ## 技术栈
 
@@ -39,9 +39,11 @@ crispy-A/
 ├─ frontend/
 │  ├─ Dockerfile / nginx.conf         # 容器托管前端时使用（--profile web）
 │  ├─ src/
-│  │  ├─ App.tsx                      # 首页：字母 A + API 状态
-│  │  ├─ api.ts                       # 唯一的接口调用（健康检查）
-│  │  ├─ styles.css                   # 深色编辑风视觉与响应式
+│  │  ├─ App.tsx                      # 首页：Hero / 作品展签 / Practice / Signals / Contact
+│  │  ├─ content.ts                   # 首页静态内容：项目、链接、仓库、SkillHub 技能
+│  │  ├─ assets/                      # MoDex 截图、Duro 图标、噪点纹理
+│  │  ├─ api.ts                       # 预留接口入口（当前首页不调用）
+│  │  ├─ styles.css                   # Klein Blue 视觉、CSS 3D 与响应式
 │  │  └─ main.tsx
 │  ├─ index.html
 │  ├─ package.json
@@ -106,11 +108,9 @@ cd frontend
 npm run dev
 ```
 
-打开 <http://localhost:5173>。页面底部的状态点会真实请求 `/api/health`：
+打开 <http://localhost:5173>。首页是产品展示页：Hero、MoDex / Duro 作品展签、Practice、Signals、Contact。内容是静态的，不依赖后端；接口仍可用 `curl http://127.0.0.1:8080/api/health` 单独检查。
 
-- 绿色「API 在线」：后端与数据库均正常；
-- 橙色「数据库异常」：接口可达但数据库 Ping 失败；
-- 红色「API 离线」：后端不可达。
+首页文案与链接集中在 `frontend/src/content.ts`，改完重新 `npm run build` 即可。
 
 Vite 将 `/api` 代理到 `http://127.0.0.1:8080`；如修改后端端口，同步改 `frontend/vite.config.ts`。
 

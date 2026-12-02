@@ -1,12 +1,12 @@
 ---
 title: 需求 0001 · 简历模块
-status: proposed
-updated: 2026-11-30
+status: moved
+updated: 2026-12-02
 ---
 
 # 需求 0001：简历模块
 
-> status: proposed。内容整理自本地设计提案 `design-drafts/resume/index.html`（未入库），尚未经用户批准。批准后 status 改为 accepted；范围变化时在文末「变更记录」追加并说明动机。
+> status: moved（2026-12-02）。简历由独立项目承载，本仓库不再实现；本文保留为历史记录。首页改版见 [需求 0002](0002-homepage.md)。
 
 ## 背景
 
@@ -55,3 +55,4 @@ updated: 2026-11-30
 ## 变更记录
 
 - 2026-11-30：从设计提案整理为需求草案（agent）。
+- 2026-12-02：简历方向迁至独立项目（`nb-resume`），本文标记 moved；本仓库不再实现（agent）。

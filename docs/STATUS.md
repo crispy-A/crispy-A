@@ -9,21 +9,22 @@ updated: 2026-12-02
 
 ## 进行中
 
-- 首页改版设计稿已完成（`design-drafts/homepage/`），等待用户确认后落地 React。
-- 简历方向已由独立项目承载；本仓库的需求 0001 仍为 proposed，待标 moved。
+- 无进行中的编码任务。
+- 首页已落地 React（[需求 0002](requirements/0002-homepage.md)，accepted）；产品详情页、登录页与后台 UI 未开始。
+- 简历方向已由独立项目承载；本仓库的需求 0001 已标 moved。
 
 ## 下一步（待用户定）
 
-1. 首页：确认设计方向 → 写需求 0002 → 替换 `frontend/src/App.tsx` / `styles.css`，新增静态内容数据文件。
-2. 简历：本仓库不再实现；把 `requirements/0001-resume-module.md` 标 moved（需用户确认）。
-3. 第一个带 CRUD 的业务模块：加 PUT / PATCH / DELETE 路由时同步扩展 CORS 方法白名单。
-4. 登录限流（按 IP + 账号）与审计日志。
-5. CI：`go vet` + `go test` + `npm run build` + `node scripts/docs-check.mjs`。
-6. 需要单二进制部署时，用 `embed` 把前端产物打进 Go 服务。
+1. 产品详情页：`/works/modex`、`/works/duro` 的展示与截图画廊；需要选路由方案并写 ADR。
+2. 登录限流（按 IP + 账号）与审计日志。
+3. CI：`go vet` + `go test` + `npm run build` + `node scripts/docs-check.mjs`。
+4. 需要单二进制部署时，用 `embed` 把前端产物打进 Go 服务。
+5. 首页内容如需在线编辑，再评估后台 / CMS；当前保持静态 `content.ts`。
 
 ## Open Items
 
 - [ ] `design-drafts/resume/` 是否入库（约 2.3 MB 截图）——暂时保留在工作区，不入库、不忽略；`design-drafts/homepage/` 已作为设计稿入库（评审截图已忽略）。
+- [ ] 产品详情页未做：首页目前只做展签与外链，没有 `/works/:slug`。
 - [ ] 两套部署拓扑并存（宿主机 Nginx 托管 dist → 8080；`web` 容器 → 8081），`deploy/README.md` 推荐前者、`start.sh` / `RELEASE.md` 使用后者，文档未明确推荐哪种。
 - [ ] 登录接口没有限流 / 验证码。
 - [ ] 没有改密、找回密码（管理员密码创建后只能直接更新 `users.password_hash`）；refresh token 未实现「重放即全量撤销」。
@@ -37,6 +38,13 @@ updated: 2026-12-02
 - access token 登出后最多 15 分钟内仍有效（[ADR-0001](adr/0001-auth-model.md)）。
 
 ## 交接日志（只追加，新的在上）
+
+### 2026-12-02 · 首页落地 React（需求 0002）· agent
+
+- 做了什么：按 `design-drafts/homepage/` 落地 React 首页；只展示 MoDex → Duro，ACM 不展示；新增 `frontend/src/content.ts`、`frontend/src/assets/`，替换 `App.tsx` / `styles.css` / `index.html`；移除 API 状态灯与版本号；需求 0001 标 moved，新增需求 0002；同步 README / overview / architecture / AGENTS。
+- 验证：`cd frontend && npm run build` 通过（tsc + vite，20 modules）；`node scripts/docs-check.mjs` → 0 errors / 0 warnings；浏览器 1440×900 / 390×844 检查，`scrollWidth === innerWidth`，无控制台报错，图片全部加载，页面无 ACM 文案。
+- 未完成：产品详情页；登录页 / 后台 UI；CI；`go build/vet/test` 未跑（后端未改）。
+- 下一步：产品详情页做路由 ADR；补 CI；继续登录限流与审计日志。
 
 ### 2026-12-02 · 首页设计稿（Klein Blue Gallery）· agent
 

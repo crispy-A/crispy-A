@@ -1,6 +1,6 @@
 ---
 title: 架构
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # 架构
@@ -37,14 +37,18 @@ internal/config      环境变量加载与启动校验（被 main 使用）
 
 | 路径 | 职责 |
 |---|---|
-| `frontend/src/App.tsx` | 首页：字母 A + API 状态灯（online / degraded / offline） |
-| `frontend/src/api.ts` | 唯一的接口调用入口（`getHealth`，503 视为「数据库异常」而非离线） |
-| `frontend/src/styles.css` | 深色编辑风视觉 |
+| `frontend/src/App.tsx` | 首页：Hero / 两件作品展签 / Practice / Signals / Contact；滚动 reveal、指针视差、导航状态 |
+| `frontend/src/content.ts` | 首页静态内容：项目、规格、链接、仓库、SkillHub 技能、原则、跑马灯 |
+| `frontend/src/assets/` | MoDex 截图、Duro 图标、噪点纹理；由 Vite 打包 |
+| `frontend/src/api.ts` | 预留的接口入口（`getHealth`）；当前首页不调用 |
+| `frontend/src/styles.css` | Klein Blue 设计令牌、布局、CSS 3D、动效与响应式 |
 | `frontend/vite.config.ts` | `/api` 代理到 `127.0.0.1:8080` |
 
 ## 请求流
 
 中间件顺序（`backend/internal/httpapi/router.go`）：`RequestID → RealIP → requestLogger → recoverer → CORS → 路由`。
+
+首页是静态内容，不请求后端；`/api/health` 仍保留给部署探针与后续后台。
 
 | 方法 | 路径 | 鉴权 | 处理 |
 |---|---|---|---|

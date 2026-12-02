@@ -1,6 +1,6 @@
 # AGENTS.md — 编码 agent 操作手册
 
-Crispy A：Go + React + PostgreSQL 的个人网站脚手架。当前只有地基（首页、健康检查、JWT 登录），业务模块未开始。
+Crispy A：Go + React + PostgreSQL 的个人网站。当前有产品展示首页（MoDex / Duro）、健康检查、单管理员 JWT 登录；作品详情页等业务模块未开始。首页内容在 `frontend/src/content.ts`，当前不依赖后端。
 本文件只放「读代码读不出来」的信息；背景知识按需读 `docs/`，见文末「文档地图」。文档系统的设计与依据：`docs/adr/0003-docs-system.md`。
 
 ## 命令
