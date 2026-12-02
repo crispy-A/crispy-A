@@ -24,3 +24,6 @@ Thumbs.db
 tmp/
 .ai-memory/
 .artifacts/
+
+# 设计稿本地评审截图（可重新生成）
+design-drafts/homepage/shots/
