@@ -42,8 +42,8 @@ updated: 2026-12-02
 ### 2026-12-02 · 首页落地 React（需求 0002）· agent
 
 - 做了什么：按 `design-drafts/homepage/` 落地 React 首页；只展示 MoDex → Duro，ACM 不展示；新增 `frontend/src/content.ts`、`frontend/src/assets/`，替换 `App.tsx` / `styles.css` / `index.html`；移除 API 状态灯与版本号；需求 0001 标 moved，新增需求 0002；同步 README / overview / architecture / AGENTS。
-- 验证：`cd frontend && npm run build` 通过（tsc + vite，20 modules）；`node scripts/docs-check.mjs` → 0 errors / 0 warnings；浏览器 1440×900 / 390×844 检查，`scrollWidth === innerWidth`，无控制台报错，图片全部加载，页面无 ACM 文案。
-- 未完成：产品详情页；登录页 / 后台 UI；CI；`go build/vet/test` 未跑（后端未改）。
+- 验证：`cd frontend && npm run build` 通过（tsc + vite，20 modules）；`node scripts/docs-check.mjs` → 0 errors / 0 warnings；浏览器 1440×900 / 1024 / 768 / 390×844 检查，无横向溢出，无控制台报错，图片全部加载，页面无 ACM 文案；`prefers-reduced-motion` 下内容可见。`go build/vet/test` 通过（后端未改）。
+- 未完成：产品详情页；登录页 / 后台 UI；CI。
 - 下一步：产品详情页做路由 ADR；补 CI；继续登录限流与审计日志。
 
 ### 2026-12-02 · 首页设计稿（Klein Blue Gallery）· agent

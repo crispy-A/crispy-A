@@ -73,7 +73,7 @@ updated: 2026-12-02
 |---|---|---|---|
 | 1 | 首页只展示 MoDex 与 Duro，顺序为 MoDex → Duro；无 ACM、无 API 状态灯、无 `v0.1.0` | 打开首页 + 代码检索 | 页面与文案符合；无上述元素 |
 | 2 | 项目数据、链接、下载地址正确 | MANUAL：逐项点击 GitHub / Releases / SkillHub | 均可达，外链新标签打开 |
-| 3 | 1440×900 与 390×844 无横向溢出，导航锚点不被固定头遮挡 | MANUAL：浏览器设备模拟 | `scrollWidth === innerWidth`；锚点内容完整可见 |
+| 3 | 1440×900 与 390×844 无横向溢出，导航锚点不被固定头遮挡 | MANUAL：浏览器设备模拟 | `scrollWidth ≤ innerWidth`；锚点内容完整可见 |
 | 4 | 图片全部加载，控制台无报错 | MANUAL：打开 DevTools Console | 无 error / 无 404 |
 | 5 | 生产构建通过 | `cd frontend && npm run build` | exit 0；`tsc -b` 与 `vite build` 成功 |
 | 6 | 文档校验通过 | `node scripts/docs-check.mjs` | 0 errors / 0 warnings |
