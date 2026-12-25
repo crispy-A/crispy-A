@@ -39,6 +39,15 @@ updated: 2026-12-18
 
 ## 交接日志（只追加，新的在上）
 
+### 2026-12-18 · 发版 v0.1.0（MoDex 产品页）· agent
+
+- 发布：本地 `92b2a3d`（tag `v0.1.0`）已推送到 origin；服务器 `/data/crispy-A` 快进到 `92b2a3d`。
+- 备份：`/data/backups/crispy-2026-12-25-1611.dump`（服务器时间，`test -s` 通过）。
+- 部署：本次只改前端与文档，只重建并启动 `web` 容器（新 `crispy-a-web:latest`，ID `1e67578b4782`）；`api` 未重建（backend 相对 `03eea2c` 无 diff，保持健康）。
+- 验证：`./stop.sh --status` → 3/3 running healthy；`http://127.0.0.1:8081/api/health` ok；公网 `http://121.199.58.143/works/modex` 200，页面 JS `index-CLTRopZx.js` 含产品页内容且 `/assets/live-_7TN8IyW.webp` 200；公网 `/api/health` 200。
+- 未完成：公网浏览器自动化导航超时，未完成公网交互验证（本地浏览器已验证）；登录接口本次未回测。
+- 回滚点：代码 `03eea2c`；旧镜像 `crispy-a-web:prev-20261218`、`crispy-a-api:prev-20261218`。
+
 ### 2026-12-18 · MoDex 产品介绍页（需求 0003）· agent
 
 - 做了什么：阅读 MoDex v1.3.0（README / Release Notes / 截图），新增 `/works/modex` 产品页（四视图切换、AI、Local-first、Workspace、Details、Release / 下载）；新增 `ModexPage.tsx` / `modex.css` / `chrome.tsx` / `useReveal.ts`，抽取共用 Nav / Footer；`App.tsx` 增加 pathname 轻量路由与 hash 锚点滚动；首页 MoDex 展签同步 v1.3.0 / 283 unit · 239 E2E 并加「产品介绍 →」；MoDex 截图转 WebP 存入 `frontend/src/assets/modex/`；新增需求 0003 与 ADR-0004；同步 overview / architecture / README / AGENTS。
