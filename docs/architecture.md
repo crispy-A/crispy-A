@@ -1,6 +1,6 @@
 ---
 title: 架构
-updated: 2026-12-02
+updated: 2026-12-18
 ---
 
 # 架构
@@ -37,18 +37,24 @@ internal/config      环境变量加载与启动校验（被 main 使用）
 
 | 路径 | 职责 |
 |---|---|
-| `frontend/src/App.tsx` | 首页：Hero / 两件作品展签 / Practice / Signals / Contact；滚动 reveal、指针视差、导航状态 |
-| `frontend/src/content.ts` | 首页静态内容：项目、规格、链接、仓库、SkillHub 技能、原则、跑马灯 |
-| `frontend/src/assets/` | MoDex 截图、Duro 图标、噪点纹理；由 Vite 打包 |
-| `frontend/src/api.ts` | 预留的接口入口（`getHealth`）；当前首页不调用 |
-| `frontend/src/styles.css` | Klein Blue 设计令牌、布局、CSS 3D、动效与响应式 |
+| `frontend/src/App.tsx` | pathname 路由（`/`、`/works/modex`、404）、首页、hash 锚点滚动、reveal / 指针视差 |
+| `frontend/src/ModexPage.tsx` | MoDex 产品介绍页：四视图切换、AI、Local-first、工作区、设置、下载与版本记录 |
+| `frontend/src/chrome.tsx` | 共用 `Nav` / `Footer`（首页与产品页） |
+| `frontend/src/useReveal.ts` | `.reveal` 进入视口显现的共用 hook |
+| `frontend/src/content.ts` | 首页静态内容：项目、规格、链接、仓库、SkillHub 技能、原则、跑马灯；MoDex 带 `path` |
+| `frontend/src/assets/` | Duro 图标、噪点纹理；`assets/modex/` 下为 MoDex v1.3 截图（WebP）与应用图标 |
+| `frontend/src/api.ts` | 预留的接口入口（`getHealth`）；当前页面不调用 |
+| `frontend/src/styles.css` | Klein Blue 设计令牌、首页布局、CSS 3D、动效与响应式 |
+| `frontend/src/modex.css` | 产品页专属布局、四视图、下载卡与响应式 |
 | `frontend/vite.config.ts` | `/api` 代理到 `127.0.0.1:8080` |
 
 ## 请求流
 
 中间件顺序（`backend/internal/httpapi/router.go`）：`RequestID → RealIP → requestLogger → recoverer → CORS → 路由`。
 
-首页是静态内容，不请求后端；`/api/health` 仍保留给部署探针与后续后台。
+首页与 MoDex 产品页是静态内容，不请求后端；`/api/health` 仍保留给部署探针与后续后台。
+
+站点路由（[ADR-0004](adr/0004-product-page-routing.md)）：`/` → 首页，`/works/modex` → MoDex 产品页，其余 → 404。由 `App.tsx` 读取 `window.location.pathname` 分发；站内链接为普通 `<a>`，依赖 Nginx `try_files $uri /index.html` 回落（`frontend/nginx.conf`、`deploy/nginx-host.conf` 已配置；`web` 容器由容器内 Nginx 处理）。
 
 | 方法 | 路径 | 鉴权 | 处理 |
 |---|---|---|---|

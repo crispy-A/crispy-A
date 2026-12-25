@@ -1,5 +1,5 @@
-import modexHero from './assets/modex-hero.png'
-import modexAi from './assets/modex-ai.png'
+import modexHero from './assets/modex/hero.webp'
+import modexAi from './assets/modex/ai-light.webp'
 
 export const githubUrl = 'https://github.com/crispy-A'
 export const skillhubUrl = 'https://www.skillhub.cn/user/user_b1700778'
@@ -23,6 +23,7 @@ export type Project = {
   description: string
   specs: Spec[]
   links: LinkItem[]
+  path?: string
   images?: {
     primary: string
     detail?: string
@@ -40,23 +41,24 @@ export const projects: Project[] = [
     title: 'MoDex',
     subtitle: '本地优先的 Markdown 工作台',
     description:
-      '编辑、预览、文件管理与 AI 写作助手收进一个桌面窗口。渲染层无需构建，7 套预览样式，DeepSeek 助手可选；文档和密钥都留在本机。',
+      '编辑、预览、文件管理与 AI 写作助手收进一个桌面窗口。源码是唯一事实源，7 套预览样式加第 4 种实时渲染视图；DeepSeek 助手可选，文档和密钥都留在本机。',
     specs: [
       { label: 'Year', value: '2026' },
       { label: 'Role', value: 'Design / Build' },
       { label: 'Stack', value: 'Electron · ES Modules' },
-      { label: 'Checks', value: '140 unit · 144 E2E' },
+      { label: 'Checks', value: '283 unit · 239 E2E' },
     ],
     links: [
       { label: 'GitHub', href: 'https://github.com/crispy-A/MoDex' },
       { label: 'Download', href: 'https://github.com/crispy-A/MoDex/releases' },
     ],
+    path: '/works/modex',
     images: {
       primary: modexHero,
       detail: modexAi,
       primaryAlt: 'MoDex 的三栏界面：文件树、编辑区、预览区',
       detailAlt: 'MoDex 的可选 AI 写作助手面板',
-      caption: 'MoDex v1.1.0 · Windows · MIT',
+      caption: 'MoDex v1.3.0 · Windows · MIT',
     },
   },
   {

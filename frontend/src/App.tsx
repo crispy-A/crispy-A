@@ -6,12 +6,14 @@ import {
   projects,
   repoDescriptions,
   repos,
-  skillhubUrl,
   skills,
 } from './content'
 import type { Project } from './content'
+import { Footer, Nav } from './chrome'
+import ModexPage from './ModexPage'
+import { useReveal } from './useReveal'
 import duroIcon from './assets/duro-icon.png'
-import modexHero from './assets/modex-hero.png'
+import modexHero from './assets/modex/hero.webp'
 
 function DuroWidget() {
   return (
@@ -51,33 +53,6 @@ function DuroWidget() {
         低余额提醒 · 托盘常驻
       </div>
     </div>
-  )
-}
-
-function Nav({ scrolled }: { scrolled: boolean }) {
-  return (
-    <header className={`nav${scrolled ? ' is-scrolled' : ''}`}>
-      <div className="wrap nav-inner">
-        <a className="brand" href="#top" aria-label="crispy-A 首页">
-          <span className="brand-mark" aria-hidden="true">
-            A
-          </span>
-          <span>crispy-A</span>
-        </a>
-        <nav className="nav-links" aria-label="主导航">
-          <a href="#works">Works</a>
-          <a className="nav-opt" href="#practice">
-            Practice
-          </a>
-          <a className="nav-opt" href="#signals">
-            Signals
-          </a>
-          <a className="nav-github" href={githubUrl} target="_blank" rel="noreferrer">
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
-      </div>
-    </header>
   )
 }
 
@@ -150,7 +125,7 @@ function HeroDeck() {
                 <i />
               </span>
               <span className="window-title">MoDex — 本地优先的 Markdown 工作台</span>
-              <span className="window-status">v1.1.0</span>
+              <span className="window-status">v1.3.0</span>
             </div>
             <img src={modexHero} alt="MoDex 编辑器界面：左侧文件树、中间 Markdown 编辑区、右侧实时预览" />
           </div>
@@ -249,6 +224,9 @@ function ProjectExhibit({ project, reverse }: { project: Project; reverse: boole
           ))}
         </dl>
         <div className="work-links">
+          {project.path && (
+            <a href={project.path}>产品介绍 →</a>
+          )}
           {project.links.map((link) => (
             <a key={link.label} href={link.href} target="_blank" rel="noreferrer">
               {link.label} ↗
@@ -375,86 +353,9 @@ function Signals() {
   )
 }
 
-function Footer() {
-  return (
-    <footer className="footer" id="contact">
-      <div className="wrap">
-        <p className="section-label section-label-light">05 — Contact</p>
-        <h2>
-          有想法，
-          <br />
-          <em>聊聊。</em>
-        </h2>
-        <p className="footer-lede">
-          如果你在做工具、AI 产品或任何需要被认真对待的<span className="nowrap">界面</span>，欢迎来 GitHub 找我。
-        </p>
-        <div className="footer-links">
-          <a className="button button-solid" href={githubUrl} target="_blank" rel="noreferrer">
-            GitHub <span className="button-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a className="button button-ghost" href={skillhubUrl} target="_blank" rel="noreferrer">
-            SkillHub <span className="button-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <div className="footer-bottom">
-          <span>crispy-A © 2026</span>
-          <span>Designed &amp; built by crispy-A</span>
-          <a href="#top">Back to top ↑</a>
-        </div>
-      </div>
-      <div className="footer-a" aria-hidden="true">
-        A
-      </div>
-    </footer>
-  )
-}
-
-export default function App() {
+function Home() {
   const heroRef = useRef<HTMLElement>(null)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    const items = Array.from(document.querySelectorAll<HTMLElement>('.reveal'))
-    if (items.length === 0) return
-
-    if (!('IntersectionObserver' in window)) {
-      items.forEach((item) => item.classList.add('is-in'))
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-    )
-
-    items.forEach((item) => observer.observe(item))
-
-    // Safety net: if the observer never fired at all, show everything.
-    const timer = window.setTimeout(() => {
-      if (!document.querySelector('.reveal.is-in')) {
-        items.forEach((item) => item.classList.add('is-in'))
-      }
-    }, 2200)
-
-    return () => {
-      observer.disconnect()
-      window.clearTimeout(timer)
-    }
-  }, [])
+  useReveal()
 
   useEffect(() => {
     const hero = heroRef.current
@@ -518,7 +419,7 @@ export default function App() {
       </a>
       <div className="grain" aria-hidden="true" />
 
-      <Nav scrolled={scrolled} />
+      <Nav />
 
       <main id="main">
         <section className="hero" id="top" ref={heroRef}>
@@ -539,4 +440,82 @@ export default function App() {
       <Footer />
     </>
   )
+}
+
+function normalizePath(path: string) {
+  const trimmed = path.replace(/\/+$/, '')
+  return trimmed === '' ? '/' : trimmed
+}
+
+function usePathname() {
+  const [path, setPath] = useState(() => normalizePath(window.location.pathname))
+
+  useEffect(() => {
+    const onPopState = () => setPath(normalizePath(window.location.pathname))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  return path
+}
+
+function NotFound() {
+  return (
+    <>
+      <Nav />
+      <main className="not-found">
+        <div className="wrap">
+          <p className="section-label section-label-light">404</p>
+          <h1>这一页还没写。</h1>
+          <p>地址不存在，或者页面已经搬走。</p>
+          <a className="button button-solid" href="/">
+            回到首页 <span className="button-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+export default function App() {
+  const path = usePathname()
+
+  useEffect(() => {
+    document.title =
+      path === '/works/modex'
+        ? 'MoDex — 本地优先的 Markdown 工作台'
+        : path === '/'
+          ? 'crispy-A — 把工具做成作品'
+          : '404 — crispy-A'
+  }, [path])
+
+  useEffect(() => {
+    const root = document.documentElement
+
+    const apply = () => {
+      const hash = window.location.hash
+      const previous = root.style.scrollBehavior
+      root.style.scrollBehavior = 'auto'
+      if (hash) {
+        const id = decodeURIComponent(hash.slice(1))
+        document.getElementById(id)?.scrollIntoView()
+      } else {
+        window.scrollTo(0, 0)
+      }
+      root.style.scrollBehavior = previous
+    }
+
+    const timer = window.setTimeout(apply, 60)
+    const onHashChange = () => window.setTimeout(apply, 0)
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('hashchange', onHashChange)
+    }
+  }, [path])
+
+  if (path === '/works/modex') return <ModexPage />
+  if (path === '/') return <Home />
+  return <NotFound />
 }

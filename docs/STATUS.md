@@ -1,6 +1,6 @@
 ---
 title: 当前状态
-updated: 2026-12-02
+updated: 2026-12-18
 ---
 
 # 当前状态
@@ -10,21 +10,21 @@ updated: 2026-12-02
 ## 进行中
 
 - 无进行中的编码任务。
-- 首页已落地 React（[需求 0002](requirements/0002-homepage.md)，accepted）；产品详情页、登录页与后台 UI 未开始。
+- 首页已落地 React（[需求 0002](requirements/0002-homepage.md)，accepted）；MoDex 产品介绍页 `/works/modex` 已落地（[需求 0003](requirements/0003-modex-page.md)、[ADR-0004](adr/0004-product-page-routing.md)）。Duro 产品页、登录页与后台 UI 未开始。
 - 简历方向已由独立项目承载；本仓库的需求 0001 已标 moved。
 
 ## 下一步（待用户定）
 
-1. 产品详情页：`/works/modex`、`/works/duro` 的展示与截图画廊；需要选路由方案并写 ADR。
+1. Duro 产品页：复用 `/works/*` 路由与产品页结构，补充 Duro 截图与规格。
 2. 登录限流（按 IP + 账号）与审计日志。
 3. CI：`go vet` + `go test` + `npm run build` + `node scripts/docs-check.mjs`。
 4. 需要单二进制部署时，用 `embed` 把前端产物打进 Go 服务。
-5. 首页内容如需在线编辑，再评估后台 / CMS；当前保持静态 `content.ts`。
+5. 首页内容如需在线编辑，再评估后台 / CMS；当前保持静态 `content.ts` / `ModexPage.tsx`。
 
 ## Open Items
 
 - [ ] `design-drafts/resume/` 是否入库（约 2.3 MB 截图）——暂时保留在工作区，不入库、不忽略；`design-drafts/homepage/` 已作为设计稿入库（评审截图已忽略）。
-- [ ] 产品详情页未做：首页目前只做展签与外链，没有 `/works/:slug`。
+- [ ] Duro 产品详情页未做；MoDex 已有 `/works/modex`。
 - [ ] 两套部署拓扑并存（宿主机 Nginx 托管 dist → 8080；`web` 容器 → 8081），`deploy/README.md` 推荐前者、`start.sh` / `RELEASE.md` 使用后者，文档未明确推荐哪种。
 - [ ] 登录接口没有限流 / 验证码。
 - [ ] 没有改密、找回密码（管理员密码创建后只能直接更新 `users.password_hash`）；refresh token 未实现「重放即全量撤销」。
@@ -38,6 +38,13 @@ updated: 2026-12-02
 - access token 登出后最多 15 分钟内仍有效（[ADR-0001](adr/0001-auth-model.md)）。
 
 ## 交接日志（只追加，新的在上）
+
+### 2026-12-18 · MoDex 产品介绍页（需求 0003）· agent
+
+- 做了什么：阅读 MoDex v1.3.0（README / Release Notes / 截图），新增 `/works/modex` 产品页（四视图切换、AI、Local-first、Workspace、Details、Release / 下载）；新增 `ModexPage.tsx` / `modex.css` / `chrome.tsx` / `useReveal.ts`，抽取共用 Nav / Footer；`App.tsx` 增加 pathname 轻量路由与 hash 锚点滚动；首页 MoDex 展签同步 v1.3.0 / 283 unit · 239 E2E 并加「产品介绍 →」；MoDex 截图转 WebP 存入 `frontend/src/assets/modex/`；新增需求 0003 与 ADR-0004；同步 overview / architecture / README / AGENTS。
+- 验证：`cd frontend && npm run build` 通过（36 modules）；`node scripts/docs-check.mjs` → 0 errors / 0 warnings（21 files）；浏览器 1440×900 / 1024 / 768 / 390 检查，无横向溢出、图片全部加载、四视图切换（点击 + 方向键）与首页入口 / 锚点正常；`go build ./... && go vet ./... && go test ./...` 通过（后端未改）。
+- 未完成：Duro 产品页；登录页 / 后台 UI；CI。
+- 下一步：用户确认页面与路由方案；继续 Duro 产品页 / CI。
 
 ### 2026-12-02 · 首页落地 React（需求 0002）· agent
 

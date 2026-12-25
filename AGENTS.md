@@ -1,6 +1,6 @@
 # AGENTS.md — 编码 agent 操作手册
 
-Crispy A：Go + React + PostgreSQL 的个人网站。当前有产品展示首页（MoDex / Duro）、健康检查、单管理员 JWT 登录；作品详情页等业务模块未开始。首页内容在 `frontend/src/content.ts`，当前不依赖后端。
+Crispy A：Go + React + PostgreSQL 的个人网站。当前有产品展示首页（MoDex / Duro）、MoDex 产品介绍页 `/works/modex`、健康检查、单管理员 JWT 登录；Duro 产品页、登录页与后台 UI 未开始。首页内容在 `frontend/src/content.ts`，产品页内容在 `frontend/src/ModexPage.tsx`，当前不依赖后端。路由为 pathname 轻量路由（ADR-0004），新增页面需同步 `App.tsx` 路由表。
 本文件只放「读代码读不出来」的信息；背景知识按需读 `docs/`，见文末「文档地图」。文档系统的设计与依据：`docs/adr/0003-docs-system.md`。
 
 ## 命令
